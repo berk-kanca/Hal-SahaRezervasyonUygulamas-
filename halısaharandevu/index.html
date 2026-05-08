@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="theme-color" content="#0A0A0A">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>SahaBul</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href='https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css' rel='stylesheet'>
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .tabs { display:flex; background:rgba(255,255,255,0.05); border-radius:12px; margin-bottom:20px; padding:4px;}
+        .tab-btn { flex:1; background:transparent; border:none; color:var(--text-muted); padding:10px; border-radius:10px; font-weight:600; cursor:pointer;}
+        .tab-btn.active { background:var(--primary); color:#111; }
+        .feature-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:15px; }
+        .feature-chk { display:flex; align-items:center; gap:8px; font-size:13px; color:#ddd; cursor:pointer;}
+        .hidden { display:none !important; }
+        .biz-stat-card { background:rgba(0,230,118,0.05); border:1px solid rgba(0,230,118,0.2); padding:15px; border-radius:16px; margin-bottom:15px; display:flex; align-items:center; gap:15px; }
+        .biz-stat-icon { width:50px; height:50px; border-radius:12px; background:var(--primary); color:#111; font-size:24px; display:flex; align-items:center; justify-content:center; }
+        .biz-booking-item { padding:15px; border-bottom:1px solid var(--glass-border); display:flex; justify-content:space-between; align-items:center;}
+        .biz-booking-item:last-child { border-bottom:none; }
+    </style>
+</head>
+<body>
+    <div id="app" class="app-container"></div>
+
+    <div id="modalContainer" class="modal-overlay">
+        <div class="modal-card flex-col-center text-center">
+            <div style="font-size:50px; color:#ff4444; margin-bottom:15px;" id="modalIcon"><i class='bx bx-error-circle'></i></div>
+            <h3 style="margin-bottom:10px; font-size:18px;" id="modalTitle">Uyarı</h3>
+            <p style="color:var(--text-muted); font-size:14px; margin-bottom:25px;" id="modalDesc">İşlem mesajı</p>
+            <div style="display:flex; gap:10px; width:100%;">
+                <button class="secondary-btn full-width" id="modalCancelBtn">Vazgeç</button>
+                <button class="primary-btn full-width" style="background:#ff4444; color:white; border-radius:12px; font-size:14px; padding:12px;" id="modalConfirmBtn">Onayla</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- AUTH TEMPLATE -->
+    <template id="template-auth">
+        <div class="screen auth-screen fade-in flex-col-center padding-main">
+            <div class="auth-box text-center" style="width:100%; max-width:400px; padding-bottom:50px; overflow-y:auto; overflow-x:hidden;">
+                <div style="font-size:60px; color:var(--primary); margin-bottom:5px;"><i class='bx bx-football'></i></div>
+                <h1 style="margin-bottom:5px;">SahaBul'a Katıl</h1>
+                <p style="color:var(--text-muted); margin-bottom:20px;">Sisteme nasıl girmek istersiniz?</p>
+                
+                <div class="tabs">
+                    <button class="tab-btn active" id="tabUser">Müşteri</button>
+                    <button class="tab-btn" id="tabBiz">İşletme</button>
+                </div>
+
+                <!-- USER FORM -->
+                <div class="glass-card full-width padding-main text-left" id="formUser">
+                    <div class="input-group">
+                        <label>Adınız Soyadınız</label>
+                        <input type="text" id="authName" placeholder="Örn: Berk Kanca">
+                    </div>
+                    <div class="input-group">
+                        <label>Telefon Numaranız</label>
+                        <input type="tel" id="authPhone" placeholder="05XX XXX XX XX" maxlength="11">
+                    </div>
+                    <button class="primary-btn full-width margin-top" id="btnAuthSubmit">Giriş Yap / Devam Et</button>
+                </div>
+
+                <!-- BUSINESS FORM -->
+                <div class="glass-card full-width padding-main text-left hidden" id="formBiz">
+                    <div class="input-group">
+                        <label>İşletme Yetkilisi Adı</label>
+                        <input type="text" id="bizAuthName" placeholder="Ad Soyad">
+                    </div>
+                    <div class="input-group">
+                        <label>Saha veya Tesis Adı</label>
+                        <input type="text" id="bizTurfName" placeholder="Örn: Merkez Spor Tesisi">
+                    </div>
+                    <div class="input-group">
+                        <label>Açık Adres (Lokasyon)</label>
+                        <input type="text" id="bizLocation" placeholder="Semt, Şehir">
+                    </div>
+                    <div class="row-inputs">
+                        <div class="input-group">
+                            <label>Saatlik Ücret (₺)</label>
+                            <input type="number" id="bizPrice" placeholder="1000">
+                        </div>
+                        <div class="input-group">
+                            <label>Kapora (₺)</label>
+                            <input type="number" id="bizDeposit" placeholder="250">
+                        </div>
+                    </div>
+                    <div class="input-group">
+                        <label>Görsel URL (İsteğe Bağlı)</label>
+                        <input type="text" id="bizImage" placeholder="https://resim...">
+                    </div>
+                    <h3 style="font-size:14px; margin-bottom:10px; color:var(--text-muted);">Tesis İmkanları</h3>
+                    <div class="feature-grid">
+                        <label class="feature-chk"><input type="checkbox" id="chkShower" checked> Duş İmkanı</label>
+                        <label class="feature-chk"><input type="checkbox" id="chkPark" checked> Otopark</label>
+                        <label class="feature-chk"><input type="checkbox" id="chkCafe"> Kafe</label>
+                        <label class="feature-chk"><input type="checkbox" id="chkCam"> Kamera</label>
+                    </div>
+                    <button class="primary-btn full-width margin-top" id="btnBizSubmit" style="background:#00B0FF; color:#111;">İşletmeyi Kaydet</button>
+                </div>
+            </div>
+        </div>
+    </template>
+
+    <!-- CUSTOMER USER TEMPLATES -->
+    <!-- Home, Detail, Payment, Success, Bookings, Profile (Similar as before) -->
+    
+    <template id="template-home">
+        <div class="screen home-screen enter-anim">
+            <header class="app-header">
+                <div class="user-greeting">
+                    <h1 style="font-size:22px;">SahaBul <i class='bx bx-football' style="color:var(--primary)"></i></h1>
+                    <p id="homeGreetingMsg">Hoş geldin!</p>
+                </div>
+                <div class="profile-pic" id="homeAvatar">BK</div>
+            </header>
+            <div class="search-container"><div class="search-bar"><i class='bx bx-search'></i><input type="text" id="searchInput" placeholder="Halı saha veya lokasyon ara..."></div></div>
+            <main class="content-scroll"><div class="section-header"><h2>Tesisler</h2></div><div id="turfList" class="turf-list"></div></main>
+            <nav class="bottom-nav">
+                <button class="nav-item active" data-target="home"><i class='bx bxs-compass'></i><span>Keşfet</span></button>
+                <button class="nav-item" data-target="bookings"><i class='bx bx-calendar-star'></i><span>Maçlarım</span></button>
+                <button class="nav-item" data-target="profile"><i class='bx bx-user'></i><span>Profil</span></button>
+            </nav>
+        </div>
+    </template>
+
+    <template id="template-detail">
+        <div class="screen detail-screen slide-in">
+            <div class="detail-header-overlay"><button class="icon-btn back-btn" id="dtBack"><i class='bx bx-left-arrow-alt'></i></button><button class="icon-btn fav-btn"><i class='bx bx-heart'></i></button></div>
+            <div class="hero-image" id="dtImage"></div>
+            <div class="detail-sheet">
+                <div class="drag-handle"></div>
+                <div class="sheet-content">
+                    <h1 id="dtName" class="turf-title">Saha Adı</h1>
+                    <p class="turf-loc"><i class='bx bx-map'></i> <span id="dtLoc">Lokasyon</span></p>
+                    <div class="badges" id="dtBadges"></div>
+                    <div class="price-box glass-card"><div class="price-info"><span class="price-val" id="dtPrice">₺0</span><span class="price-lbl">/saat</span></div><div class="deposit-info"><i class='bx bx-shield-quarter'></i> Kapora: <strong id="dtDeposit">₺0</strong></div></div>
+                    <div class="booking-section">
+                        <h3>Oyun Tarihi</h3><div class="date-scroll" id="dtDateScroll"></div>
+                        <h3 id="slotStatusH3">1 Saatlik Periyot Seçin</h3><div class="slots-grid" id="dtSlots"></div>
+                        <p id="noSlotsMsg" class="hidden" style="color:#ff4444; font-size:14px; text-align:center; padding:20px; background:rgba(255,0,0,0.1); border-radius:12px;">Seçilen tarih için saha hizmet vermemektedir.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="action-bar float-up">
+                <div class="selection-text"><span class="lbl" id="dtSelectionDate">Tarih Seçin</span><strong id="dtSelectionText">Saat Seçin</strong></div>
+                <button class="primary-btn disabled" id="btnContinue">Devam Et</button>
+            </div>
+        </div>
+    </template>
+
+    <template id="template-payment">
+        <div class="screen payment-screen slide-in"><header class="top-nav"><button class="icon-btn back-btn" id="payBack"><i class='bx bx-left-arrow-alt'></i></button><h2>Kapora Ödemesi</h2><div style="width:40px"></div></header><main class="content-scroll padding-main"><div class="glass-card summary-card"><h3 id="pyName" class="brand-text">Saha</h3><div class="divider"></div><div class="sum-row"><span id="pyDate">Tarih</span><strong id="pyTime">19:00 - 20:00</strong></div><div class="sum-row highlight"><span>Ödenecek Kapora</span><strong class="brand-text" id="pyDeposit">₺0</strong></div></div><h3 class="section-title-sm">Kart Bilgileri</h3><div class="glass-card form-card"><div class="input-group"><label>Kart Üzerindeki İsim</label><input type="text" placeholder="Ad Soyad" id="ccName"></div><div class="input-group"><label>Kart Numarası</label><input type="text" placeholder="0000 0000 0000 0000" id="ccNum" maxlength="19"></div><div class="row-inputs"><div class="input-group"><label>Son Kul.</label><input type="text" placeholder="AA/YY" id="ccExp" maxlength="5"></div><div class="input-group"><label>CVV</label><input type="text" placeholder="123" id="ccCvv" maxlength="3"></div></div></div></main><div class="action-bar flex-center float-up"><button class="primary-btn full-width" id="btnPay"><i class='bx bx-lock-alt'></i> <span id="pyPayBtnTxt">Öde</span></button></div></div>
+    </template>
+
+    <template id="template-success">
+        <div class="screen success-screen fade-in flex-col-center"><div class="success-anim"><i class='bx bx-check'></i></div><h1 class="success-title">Çok İyi! Onaylandı</h1><p class="success-desc">Randevunuz alınmış ve kapora ödemeniz gerçekleşmiştir.</p><div class="ticket glass-card"><div class="ticket-hole top"></div><div class="ticket-hole bottom"></div><h2>Giriş Biletiniz</h2><h3 id="sucName" class="brand-text">Saha</h3><div class="t-row"><i class='bx bx-calendar'></i> <strong id="sucDate">Tarih</strong></div><div class="t-row"><i class='bx bx-time'></i> <strong id="sucTime">--:--</strong></div><div class="divider dashed"></div><div class="t-row"><span>Ödenen Kapora</span><strong class="brand-text" id="sucDep">₺0</strong></div><div class="t-row"><span>Kapatılacak Tutar</span><strong id="sucRem">₺0</strong></div></div><button class="secondary-btn margin-top" id="btnGoHome">Ana Sayfaya Dön</button></div>
+    </template>
+    
+    <template id="template-bookings">
+        <div class="screen home-screen enter-anim"><header class="top-nav center-title"><h2>Maçlarım</h2></header><main class="content-scroll padding-main"><div id="myBookingsList"></div></main><nav class="bottom-nav"><button class="nav-item" data-target="home"><i class='bx bx-compass'></i><span>Keşfet</span></button><button class="nav-item active" data-target="bookings"><i class='bx bxs-calendar-star'></i><span>Maçlarım</span></button><button class="nav-item" data-target="profile"><i class='bx bx-user'></i><span>Profil</span></button></nav></div>
+    </template>
+
+    <template id="template-profile">
+        <div class="screen home-screen enter-anim"><header class="top-nav center-title"><h2>Profilim</h2></header><main class="content-scroll padding-main flex-col-center"><div class="profile-pic" style="width:100px; height:100px; font-size:36px; margin-top:20px; margin-bottom:15px;" id="prfAvatar"></div><h2 id="prfName" style="margin-bottom:5px; font-size:22px;">İsim</h2><p id="prfPhone" style="color:var(--text-muted); margin-bottom:30px; font-size:15px;">Telefon</p><div class="glass-card full-width padding-main" style="display:flex; justify-content:space-around; margin-bottom:30px;"><div class="text-center"><h3 style="color:var(--primary); font-size:24px;" id="prfTotalBookings">0</h3><span style="font-size:12px; color:var(--text-muted);">Toplam Maç</span></div><div style="width:1px; background:var(--glass-border);"></div><div class="text-center"><h3 style="color:var(--primary); font-size:24px;">%100</h3><span style="font-size:12px; color:var(--text-muted);">Katılım Oranı</span></div></div><button class="secondary-btn full-width" style="color:#ff4444; border-color:rgba(255,68,68,0.3); border-radius:16px;" id="btnLogout"><i class='bx bx-log-out'></i> Çıkış Yap</button></main><nav class="bottom-nav"><button class="nav-item" data-target="home"><i class='bx bx-compass'></i><span>Keşfet</span></button><button class="nav-item" data-target="bookings"><i class='bx bx-calendar-star'></i><span>Maçlarım</span></button><button class="nav-item active" data-target="profile"><i class='bx bxs-user'></i><span>Profil</span></button></nav></div>
+    </template>
+
+    <!-- BUSINESS TEMPLATES -->
+    <template id="template-business-home">
+        <div class="screen home-screen enter-anim" style="background:#0F1A15;">
+            <header class="app-header">
+                <div class="user-greeting">
+                    <p>İşletme Portalı</p>
+                    <h1 style="font-size:22px;" class="brand-text" id="bizDashName">Tesis Adı</h1>
+                </div>
+                <div class="icon-btn" id="btnBizLogout"><i class='bx bx-log-out'></i></div>
+            </header>
+
+            <main class="content-scroll padding-main">
+                <div class="biz-stat-card">
+                    <div class="biz-stat-icon"><i class='bx bx-calendar-check'></i></div>
+                    <div>
+                        <h3 style="font-size:22px; font-weight:700;" id="bizTotalRes">0</h3>
+                        <p style="font-size:13px; color:var(--text-muted);">Aktif Rezervasyon</p>
+                    </div>
+                </div>
+
+                <div class="biz-stat-card" style="background:rgba(0,176,255,0.05); border-color:rgba(0,176,255,0.2);">
+                    <div class="biz-stat-icon" style="background:#00B0FF;"><i class='bx bxs-calendar-edit'></i></div>
+                    <div style="flex:1;">
+                        <h3 style="font-size:16px; margin-bottom:3px;">Saat ve Takvim Yönetimi</h3>
+                        <p style="font-size:12px; color:var(--text-muted);">Saha çalışma saatlerini ve tatil günlerini ayarla</p>
+                    </div>
+                    <button class="primary-btn" style="padding:10px; border-radius:12px; background:#00B0FF;" id="btnBizCalendar"><i class='bx bx-right-arrow-alt'></i></button>
+                </div>
+
+                <h3 class="section-title-sm" style="margin-top:25px;">Gelecek Randevular</h3>
+                <div class="glass-card" id="bizResList" style="padding:0;">
+                    <!-- Filled dynamically -->
+                </div>
+            </main>
+        </div>
+    </template>
+
+    <template id="template-business-calendar">
+        <div class="screen detail-screen slide-in">
+            <header class="top-nav"><button class="icon-btn back-btn" id="bizCalBack"><i class='bx bx-left-arrow-alt'></i></button><h2 style="font-size:16px;">Takvim (İstisna) Yönetimi</h2><div style="width:40px"></div></header>
+            
+            <main class="content-scroll padding-main">
+                <p style="font-size:13px; color:var(--text-muted); margin-bottom:15px;">Aşağıdan bir gün seçerek, sahanızın sadece o güne özel olan çalışma saatlerini zorunlu olarak değiştirebilir veya tamamen kapalı ilan edebilirsiniz.</p>
+                
+                <h3 style="font-size:15px; margin-bottom:10px;">Günü Seçin</h3>
+                <div class="date-scroll" id="bizCalDates"></div>
+
+                <div class="glass-card padding-main margin-top" id="bizCalPanel">
+                    <h3 style="font-size:18px; margin-bottom:15px; color:var(--primary);" id="bizCalSelectedDateText">Tarih</h3>
+                    
+                    <label class="feature-chk" style="margin-bottom:20px; font-size:15px;">
+                        <input type="checkbox" id="bizCalClosed" style="width:20px; height:20px;">
+                        <strong>Bütün Gün Kapalı (Servis Dışı)</strong>
+                    </label>
+
+                    <div id="bizCalHoursBox">
+                        <div class="row-inputs">
+                            <div class="input-group">
+                                <label>Açılış Saati</label>
+                                <select id="bizCalOpen" style="width:100%; background:rgba(0,0,0,0.5); color:white; border:1px solid var(--glass-border); padding:12px; border-radius:10px; outline:none; font-size:15px;">
+                                    <!-- Populated in JS 00 to 23 -->
+                                </select>
+                            </div>
+                            <div class="input-group">
+                                <label>Kapanış Saati</label>
+                                <select id="bizCalClose" style="width:100%; background:rgba(0,0,0,0.5); color:white; border:1px solid var(--glass-border); padding:12px; border-radius:10px; outline:none; font-size:15px;">
+                                    <!-- Populated in JS 00 to 23 -->
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <button class="primary-btn full-width margin-top" id="bizCalSaveBtn" style="background:#00B0FF; color:#111;">Ayarları Kaydet</button>
+                    <button class="secondary-btn full-width margin-top" id="bizCalResetBtn" style="border-color:var(--glass-border); color:var(--text-muted);">Varsayılana Döndür</button>
+                </div>
+            </main>
+        </div>
+    </template>
+
+    <script src="js/data.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>
